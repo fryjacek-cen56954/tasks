@@ -17,15 +17,15 @@ souviselící žádost: 1001195573 (KONS, CLOS)
 ### Otevřít Detail žádosti
 
 1. Připravit state ve Funsels na Debug Page
+    1. Otevřít Debug page pro klienta+produkt+číslo žádosti+destination
 
-1.1. Otevřít Debug page pro klienta+produkt+číslo žádosti+destination
+<https://cdn.csast.csas.cz/loan/debug?cluid=8013-04-08-12.43.14.114586&productId=PH&caseId=1001195571&destination=DETAIL&idpOrigin=MEP&tokenGeneration=skip>
 
-https://cdn.csast.csas.cz/loan/debug?cluid=8013-04-08-12.43.14.114586&productId=PH&caseId=1001195571&destination=DETAIL&idpOrigin=MEP&tokenGeneration=skip
-
-1.2.
+    2. Otevřít Detail žádosti
 
 V autentizované záložce prohlížeče:
-https://cdn.csast.csas.cz/loan/#state=eyJjYXNlSWQiOiIxMDAxMTk1NTcxIiwicHJvZHVjdElkIjoiUEgiLCJzaGVsbE9yaWdpbiI6IkRFU0tUT1AiLCJpZHBPcmlnaW4iOiJNRVAiLCJkZXN0aW5hdGlvbiI6IkRFVEFJTCIsImNoYW5uZWwiOiJHVUwiLCJzZWN0aW9uIjoiL2xvYW4vZGVidWcifQ==
+
+<https://cdn.csast.csas.cz/loan/#state=eyJjYXNlSWQiOiIxMDAxMTk1NTcxIiwicHJvZHVjdElkIjoiUEgiLCJzaGVsbE9yaWdpbiI6IkRFU0tUT1AiLCJpZHBPcmlnaW4iOiJNRVAiLCJkZXN0aW5hdGlvbiI6IkRFVEFJTCIsImNoYW5uZWwiOiJHVUwiLCJzZWN0aW9uIjoiL2xvYW4vZGVidWcifQ==>
 
 Nebo neautentizované a v Alfredovi si vygenerovat token a připojit ho k url jako &access_token=<TOKEN>
 
