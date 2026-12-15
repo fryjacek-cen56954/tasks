@@ -58,15 +58,15 @@ Source assignment: [README.md](./README.md). Related previous task (related appl
 - Add an optional field `primaryCaseId?: string` to `FunselExtendedHandoverState`
   (`packages/shared/csas-funsel-shared/data-access/src/models/funselExtendedHandoverState.ts`).
 - **Do not store it on the first entry.** Derive it instead: if the state has no
-  `primaryCaseId`, the current case *is* the primary case. This avoids any extra storage and
+  `primaryCaseId`, the current case _is_ the primary case. This avoids any extra storage and
   needs no change in the first-entry flow.
 - In `navigateToFreshCaseDetail` add
   `primaryCaseId: primaryCaseId ?? getCase().id` (where `primaryCaseId` comes from
   `useFunselDecodedParamsState()`).
-  - A → B: state of B gets `primaryCaseId = A`.
-  - B → C (chain): `primaryCaseId` stays `A`.
-  - B → A (back via the related list of B): `caseId === primaryCaseId` → A is primary again,
-    Back is visible and leads to A's process.
+    - A → B: state of B gets `primaryCaseId = A`.
+    - B → C (chain): `primaryCaseId` stays `A`.
+    - B → A (back via the related list of B): `caseId === primaryCaseId` → A is primary again,
+      Back is visible and leads to A's process.
 
 ### 2.2 Identify a related application
 
@@ -96,11 +96,11 @@ Source assignment: [README.md](./README.md). Related previous task (related appl
 
 ### 2.5 Alternatives considered (rejected)
 
-| Alternative | Why rejected |
-| --- | --- |
-| React context / Redux store | Lost on the full reload caused by the redirect. |
-| Dedicated `sessionStorage` key | Duplicates the existing handover mechanism; needs its own lifecycle/cleanup; stale value risk when the banker opens another case in the same tab. |
-| New `destination` value (e.g. `RELATED_DETAIL`) | Cannot tell which case is primary in chains (A → B → C) and cannot recognise returning to A. |
+| Alternative                                     | Why rejected                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React context / Redux store                     | Lost on the full reload caused by the redirect.                                                                                                   |
+| Dedicated `sessionStorage` key                  | Duplicates the existing handover mechanism; needs its own lifecycle/cleanup; stale value risk when the banker opens another case in the same tab. |
+| New `destination` value (e.g. `RELATED_DETAIL`) | Cannot tell which case is primary in chains (A → B → C) and cannot recognise returning to A.                                                      |
 
 ### 2.6 Tests
 
@@ -127,19 +127,27 @@ questions are answered.
 
 1. **Notice content and "further options":** ✅ **Answered: a) text only.** No
    `primaryProductId` is needed in the state. Original options:
-   - a) text only (e.g. "You are viewing a related application. To return to the original
-     application, use its link in the Related applications section."),
-   - b) text + button "Back to original application" → opens the primary case detail. This
-     requires also carrying the primary `productId` (`primaryProductId`) in the state,
-     because `navigateToFreshCaseDetail` needs it,
-   - c) something else.
+    - a) text only (e.g. "You are viewing a related application. To return to the original
+      application, use its link in the Related applications section."),
+    - b) text + button "Back to original application" → opens the primary case detail. This
+      requires also carrying the primary `productId` (`primaryProductId`) in the state,
+      because `navigateToFreshCaseDetail` needs it,
+    - c) something else.
 2. **Design:** ✅ **Answered: GDS `Alert` (info), no Figma.**
 3. **Exact texts:** ✅ **Answered:**
-   - cs: „Prohlížíte si související žádost. Na původní žádost se vrátíte přes seznam
-     souvisejících žádostí.“
-   - en: "You are viewing a related application. To return to the original application, use
-     the related applications list."
+    - cs: „Prohlížíte si související žádost. Na původní žádost se vrátíte přes seznam
+      souvisejících žádostí.“
+    - en: "You are viewing a related application. To return to the original application, use
+      the related applications list."
 4. **Scope:** ✅ **Answered:** only hide Back and show the `Alert`; no other actions are
    restricted.
 5. **Soul app:** ✅ **Answered:** out of scope.
 6. **Commit type:** ✅ **Answered:** `feat`.
+
+## 5. Possible problems
+
+1. Odkaz na původní žádost nemusí být v seznamu. Podle specifikace REL1307 se seznam filtruje podle produktu a stavu žádosti. To, že z A lze otevřít B, tedy nezaručuje návrat z B na A. Při A → B → C navíc plán zachová A jako původní žádost, ale nezaručí, že na ni C odkazuje.
+   Solution: Tohle v první fázi nebudeme řešit. Zvážíme v budoucnu, že při této situaci upravíme zprávu pro uživatele.
+
+2. Problem: Po návratu na A se může tlačítko Zpět ukázat, i když původně bylo skryté. Jedním z důvodů pro skrytí je vstup z jiné aplikace (sourceApp). Přechod mezi souvisejícími žádostmi podle analýzy tento údaj nepřenáší. Scénář A → B → A tak může změnit chování i na původní žádosti.
+   Solution: Situace "jsem na sekundární (související) žádosti" přebíjí ostatní podmínky. Tlačítko Zpet v takové situaci nezobrazujeme.
