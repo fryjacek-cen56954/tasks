@@ -9,7 +9,8 @@
 - **Commits:**
   - `8acfdb662e1` feat(csas-funsel): CSO-314352 Carry primary case id to related application detail (items 1–2)
   - `23b5f4a76ec` feat(csas-funsel): CSO-314352 Do not forward primary case id in desktop redirect (item 3)
-  - `442a92d988c` feat(csas-funsel): CSO-314352 Hide back button on related application detail (item 4 + item 5 bullets 1–2)
+  - `11b3fa425b1` feat(csas-funsel): CSO-314352 Hide back button on related application detail (item 4 + item 5 bullets 1–2; amended review fix, was `442a92d988c`)
+  - `4591e6d01ce` refactor(csas-funsel): CSO-314352 Remove manual memoization from fresh case detail navigation (review fix)
 - **Developer questions:**
   1. Q: Worktree creation blocked by sandbox — allow path? — A: (user) no worktree, use the branch directly in the main checkout.
   2. Q: `george-ui-generator` skill missing — use `frontend-implementation`? — A: yes.
@@ -22,7 +23,8 @@
   - Pre-existing, not part of this change: `FunselDesktopRedirectService.test.ts` uses `(x as Mock)` instead of `asMock()` (UT2).
 - **Plan deviation (item 5):** page destructures `{ sourceApp, primaryCaseId }` from `useFunselDecodedParamsState()` instead of `handoverState.primaryCaseId` (rule TS14).
 - **Code review findings (item 4 + item 5 bullets 1–2):**
-  1. Minor inconsistency: `isRelatedApplication.test.ts` annotates `describe`/`it` callbacks with `(): void` (TS7 applied literally); only 2 of 293 test files in csas-funsel do this. — open, awaiting user decision.
+  1. Minor inconsistency: `isRelatedApplication.test.ts` annotates `describe`/`it` callbacks with `(): void` (TS7 applied literally); only 2 of 293 test files in csas-funsel do this. — user: remove; fixed by amending the unpushed commit → `11b3fa425b1`.
+  2. (raised by user) `useFreshCaseDetailNavigate` keeps `useCallback` although the hook was touched in `8acfdb662e1` — NO-MANUAL-MEMOIZATION says to remove it in touched code (React Compiler is enabled for csas-funsel; the only consumer does not need a stable reference). Architect's mistake: the item 1–2 task explicitly told the developer to keep it. — user: remove only in the touched hook; user's uncommitted inline comment on `primaryCaseId` dropped on user request; fixed in `4591e6d01ce` (re-reviewed: clean; lint, `csas-funsel:tsc`, `csas-funsel-shared-features:test` 813 tests passed).
   - Otherwise clean (TS/DG/UT/DS): logic matches the plan, helper not exported publicly, test in `__tests__`.
 - **Verification (by developer):**
   - items 1–2: lint, `shared-csas-funsel-shared-data-access:tsc`, `csas-funsel:tsc`, `csas-funsel-shared-features:test` (813 tests) passed.
